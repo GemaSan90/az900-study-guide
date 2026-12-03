@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Laboratorio 4: Entra ID y RBAC | Guía AZ-900</title>
+  <meta name="description" content="Proyecto guiado de Microsoft Entra ID y Azure RBAC: creación de usuarios y grupos, asignación del rol Lector, comprobación de privilegios mínimos y limpieza de recursos.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-block:36px 72px}
+    nav{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+    nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line)}
+    nav a:hover,nav a:focus-visible{color:var(--azure);border-left-color:var(--azure);outline:none}
+    nav .sep{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px}
+    .screenshot-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+    .screenshot-card img{width:100%;height:auto;display:block;cursor:zoom-in;transition:opacity .2s}
+    .screenshot-card img:hover{opacity:.9}
+    .screenshot-caption{padding:10px 14px;background:var(--surface2);font:500 13px var(--mono);color:var(--muted);border-top:1px solid var(--line)}
+    .modal{display:none;position:fixed;z-index:1000;inset:0;background:rgba(7,13,23,.92);justify-content:center;align-items:center;padding:1rem}
+    .modal-content{max-width:92%;max-height:92%;border-radius:8px;object-fit:contain}
+    @media(max-width:820px){.wrap{grid-template-columns:1fr;gap:20px}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}nav a{border:1px solid var(--line);border-radius:999px;padding:4px 12px}}
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="tag">Laboratorio práctico #4 · Microsoft Entra ID y Azure RBAC</div>
+    <h1>Configurar el nuevo acceso de los empleados (Entra ID y RBAC)</h1>
+    <p class="lead">Proyecto guiado para crear un grupo de seguridad y un usuario, conceder acceso de solo lectura al ámbito adecuado y comprobar el modelo de privilegios mínimos.</p>
+    <div class="chips"><span class="chip">Gema San</span><span class="chip">Microsoft Entra ID</span><span class="chip">Azure RBAC · ASIR &amp; Cloud</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav aria-label="Índice del laboratorio">
+    <span class="sep">Índice</span>
+    <a href="#resumen">1. Resumen</a>
+    <a href="#ejercicio1">2. Usuarios y grupos</a>
+    <a href="#ejercicio2">3. Asignar rol RBAC</a>
+    <a href="#ejercicio3">4. Privilegios mínimos</a>
+    <a href="#limpieza">5. Limpieza</a>
+    <span class="sep" style="margin-top:12px">Navegación</span>
+    <a href="index.html">← Inicio</a>
+  </nav>
+
+  <main>
+    <section id="resumen">
+      <h2>1. Resumen del laboratorio</h2>
+      <p>En este proyecto guiado se configura el acceso de un nuevo empleado mediante Microsoft Entra ID y el control de acceso basado en roles de Azure (Azure RBAC). El grupo de seguridad recibe el rol <strong>Lector</strong> en el ámbito del grupo de recursos; así, sus miembros pueden consultar los recursos sin recibir permisos para administrarlos.</p>
+      <p>El proyecto incluye la creación de usuarios y grupos, la asignación del rol y la revisión de la auditoría. La evidencia final muestra que el nuevo usuario no puede validar una implementación, una operación que requiere permisos superiores a los de lectura.</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>Elemento</th><th>Valor de la práctica</th></tr></thead>
+        <tbody>
+          <tr><td>Grupo de recursos</td><td><code>rg-gp-access-model</code></td></tr>
+          <tr><td>Cuenta de almacenamiento</td><td><code>stgpaccessmodelgsc123</code></td></tr>
+          <tr><td>Grupo de seguridad</td><td><code>gp-rg-readers</code></td></tr>
+          <tr><td>Usuario de prueba</td><td>Alex Guided Project (cuenta de laboratorio)</td></tr>
+          <tr><td>Rol asignado</td><td><code>Lector</code> (Reader)</td></tr>
+          <tr><td>Ámbito de la asignación</td><td>Grupo de recursos <code>rg-gp-access-model</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Principio de seguridad:</b> asigna permisos a grupos cuando sea posible y limita el rol al ámbito mínimo que permita realizar el trabajo.</div>
+    </section>
+
+    <section id="ejercicio1">
+      <h2>2. Ejercicio 1: Creación de usuarios y grupos</h2>
+      <p>Se prepara el ámbito de trabajo con el grupo de recursos y una cuenta de almacenamiento. A continuación, en Microsoft Entra ID, se crea el grupo de seguridad <code>gp-rg-readers</code>, se crea el usuario de laboratorio y se agrega ese usuario como miembro del grupo.</p>
+      <h3>Recursos y ámbito del laboratorio</h3>
+      <div class="screenshot-card">
+        <img src="images/lab4-01-cuenta-almacenamiento-creada.png" alt="Cuenta de almacenamiento stgpaccessmodelgsc123 creada en el grupo de recursos rg-gp-access-model" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 1: la cuenta <code>stgpaccessmodelgsc123</code> está aprovisionada en <code>rg-gp-access-model</code>.</div>
+      </div>
+      <h3>Grupo de seguridad y miembro</h3>
+      <div class="screenshot-card">
+        <img src="images/lab4-02-grupo-rg-readers-y-miembro.png" alt="El grupo gp-rg-readers contiene al usuario de laboratorio Alex Guided Project" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 2: el grupo <code>gp-rg-readers</code> tiene como miembro al usuario de laboratorio Alex Guided Project.</div>
+      </div>
+    </section>
+
+    <section id="ejercicio2">
+      <h2>3. Ejercicio 2: Asignar un rol RBAC en un ámbito</h2>
+      <p>Desde el control de acceso (IAM) del grupo de recursos <code>rg-gp-access-model</code>, se asigna al grupo <code>gp-rg-readers</code> el rol integrado <strong>Lector</strong>. La asignación a nivel de grupo de recursos se aplica a los recursos incluidos en ese ámbito y permite consultarlos sin otorgar permisos de escritura o administración.</p>
+      <div class="screenshot-card">
+        <img src="images/lab4-03-asignacion-rol-lector-grupo-recursos.png" alt="Asignación del rol Lector al grupo gp-rg-readers en el ámbito rg-gp-access-model" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 1: IAM muestra el rol <code>Lector</code> para <code>gp-rg-readers</code>, con ámbito <code>Este recurso</code> (el grupo de recursos).</div>
+      </div>
+      <div class="screenshot-card">
+        <img src="images/lab4-04-traza-create-role-assignment.png" alt="Registro de actividad de Azure con la operación Create role assignment" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 2: el registro de actividad recoge la operación <code>Create role assignment</code> asociada a la asignación de RBAC.</div>
+      </div>
+      <div class="callout"><b>Ámbito importa:</b> una asignación en el grupo de recursos concede acceso a los recursos de ese ámbito; no equivale a conceder el mismo rol en toda la suscripción.</div>
+    </section>
+
+    <section id="ejercicio3">
+      <h2>4. Ejercicio 3: Comprobación del modelo con privilegios mínimos</h2>
+      <p>Las comprobaciones propuestas son revisar las asignaciones de roles en IAM, inspeccionar la traza de auditoría e iniciar sesión con el nuevo usuario. La evidencia disponible muestra que, al intentar validar una implementación dentro del grupo de recursos, Azure deniega la acción <code>Microsoft.Resources/deployments/validate/action</code> con el error <code>AuthorizationFailed</code>.</p>
+      <div class="screenshot-card">
+        <img src="images/lab4-05-verificacion-acceso-privilegios-minimos.png" alt="Azure deniega al usuario de laboratorio la validación de una implementación por falta de autorización" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia: el usuario de prueba no puede validar una implementación. La denegación confirma que el rol Lector no incluye permisos para esa operación de escritura o despliegue.</div>
+      </div>
+      <div class="callout"><b>Lectura de la prueba:</b> el error es esperado para una acción de despliegue bajo el rol Lector y demuestra que no se han concedido permisos de administración. Esta captura evidencia la denegación; no muestra por sí sola una operación de lectura completada correctamente.</div>
+      <p>Para completar la comprobación de lectura en el portal, inicia sesión con el usuario de laboratorio y abre la vista de información general de un recurso del ámbito. No uses la cuenta de laboratorio para operaciones de creación, modificación o eliminación.</p>
+    </section>
+
+    <section id="limpieza">
+      <h2>5. Limpieza de recursos</h2>
+      <p>Al terminar, se elimina el grupo de recursos del laboratorio. Al borrar un grupo de recursos también se eliminan los recursos que contiene, incluida la cuenta de almacenamiento. La evidencia muestra la lista filtrada sin grupos de recursos para la suscripción seleccionada.</p>
+      <div class="screenshot-card">
+        <img src="images/lab4-06-limpieza-grupos-recursos-eliminados.png" alt="Lista de grupos de recursos vacía tras limpiar los recursos del laboratorio" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia final: Azure muestra que no hay grupos de recursos para mostrar en el filtro seleccionado tras la limpieza.</div>
+      </div>
+      <div class="callout"><b>Laboratorio completado:</b> usuario agregado a un grupo, rol Lector asignado al ámbito del grupo de recursos, privilegios mínimos comprobados y recursos del laboratorio limpiados.</div>
+    </section>
+  </main>
+</div>
+
+<div id="imageModal" class="modal" onclick="closeModal()" role="dialog" aria-modal="true" aria-label="Vista ampliada de la captura">
+  <img id="modalImg" class="modal-content" alt="Vista ampliada de la captura">
+</div>
+<footer>Gema San · Sueña. Aprende. Crece.</footer>
+<script>
+  function zoomImage(src, alt) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    modal.style.display = 'flex';
+    modalImg.src = src;
+    modalImg.alt = alt || 'Vista ampliada de la captura';
+  }
+  function closeModal() { document.getElementById('imageModal').style.display = 'none'; }
+  document.addEventListener('keydown', function(event) { if (event.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
