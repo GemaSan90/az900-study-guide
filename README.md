@@ -1,6 +1,6 @@
 # Guía de Estudio AZ-900 — Microsoft Azure Fundamentals
 
-Manuales y apuntes visuales para preparar el examen **AZ-900**, con explicaciones orientadas al perfil de **Administración de Sistemas (SMR / ASIR)**. Incluye resúmenes visuales, traducción de conceptos al entorno de sistemas e infraestructura y referencias a Microsoft Learn.
+Manuales y apuntes visuales para preparar el examen **AZ-900**, con explicaciones orientadas al perfil de **Administración de Sistemas (SMR / ASIR)**.
 
 ---
 
@@ -28,29 +28,32 @@ Manuales y apuntes visuales para preparar el examen **AZ-900**, con explicacione
 
 ## 🛠️ Laboratorios prácticos
 
-- [Laboratorio 1: Hospedaje de un sitio web estático en Azure Blob Storage](laboratorio-1.html) — Despliegue serverless, gestión del contenedor `$web` y validación del sitio.
-- [Laboratorio 2: Etiquetas y bloqueos de recursos en Azure](laboratorio-2.html) — Creación de recursos, aplicación de etiquetas, pruebas de bloqueos y limpieza final.
-- [Laboratorio 3: Creación de un punto de conexión web sencillo con Azure Functions](laboratorio-3.html) — Publicación de una función HTTP, control de acceso, monitorización y limpieza.
-- [Laboratorio 4: Configurar el nuevo acceso de los empleados (Entra ID y RBAC)](laboratorio-4.html) — Creación de usuarios y grupos, asignación del rol Lector a nivel de grupo de recursos, comprobación de privilegios mínimos y limpieza.
+- [Laboratorio 1: Hospedaje de un sitio web estático en Azure Blob Storage](laboratorio-1.html)
+- [Laboratorio 2: Etiquetas y bloqueos de recursos en Azure](laboratorio-2.html)
+- [Laboratorio 3: Punto de conexión web con Azure Functions](laboratorio-3.html)
+- [Laboratorio 4: Configurar el nuevo acceso de los empleados](laboratorio-4.html)
+- [Laboratorio 5: Compartir archivos de forma segura](laboratorio-5.html) — Contenedor privado, SAS desde directiva almacenada, revocación y ciclo de vida.
 
-Las capturas de los laboratorios se guardan en `images/` y se referencian desde las páginas HTML mediante rutas relativas. El Laboratorio 4 utiliza estos seis archivos:
+### Capturas del Laboratorio 5
+
+Las imágenes deben guardarse en `images/` con estos nombres:
 
 ```text
-images/lab4-01-cuenta-almacenamiento-creada.png
-images/lab4-02-grupo-rg-readers-y-miembro.png
-images/lab4-03-asignacion-rol-lector-grupo-recursos.png
-images/lab4-04-traza-create-role-assignment.png
-images/lab4-05-verificacion-acceso-privilegios-minimos.png
-images/lab4-06-limpieza-grupos-recursos-eliminados.png
+images/lab5-ejercicio1-contenedor-informe.png
+images/lab5-ejercicio2-politica-sas.png
+images/lab5-ejercicio3-acceso-directo-bloqueado.png
+images/lab5-ejercicio3-acceso-con-sas.png
+images/lab5-ejercicio4-sas-revocado.png
+images/lab5-ejercicio5-regla-ciclo-vida.png
 ```
+
+Antes de subir las capturas, elimina o oculta los tokens SAS y las URLs completas que puedan aparecer. Estas credenciales funcionan como contraseñas temporales.
 
 ---
 
-## 🛠️ Filosofía del manual
+## 🌐 Sitio publicado
 
-- **Visual > Texto:** esquemas, diagramas y tablas estructuradas.
-- **ASIR Edition:** conceptos relacionados con Windows Server, Active Directory, redes e infraestructura local.
-- **AZ-104 Ready:** base sólida para continuar con la certificación de administración.
+https://gemasan90.github.io/az900-study-guide/
 
 ---
 

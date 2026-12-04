@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Laboratorio 5: Compartir archivos de forma segura | Guía AZ-900</title>
+  <meta name="description" content="Proyecto guiado de Azure Storage: contenedor privado, SAS asociado a una directiva, revocación y reglas de administración del ciclo de vida.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-block:36px 72px}
+    nav{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+    nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line)}
+    nav a:hover,nav a:focus-visible{color:var(--azure);border-left-color:var(--azure);outline:none}
+    nav .sep{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px}
+    .screenshot-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+    .screenshot-card img{width:100%;height:auto;display:block;cursor:zoom-in;transition:opacity .2s}
+    .screenshot-card img:hover{opacity:.9}
+    .screenshot-caption{padding:10px 14px;background:var(--surface2);font:500 13px var(--mono);color:var(--muted);border-top:1px solid var(--line)}
+    .modal{display:none;position:fixed;z-index:1000;inset:0;background:rgba(7,13,23,.92);justify-content:center;align-items:center;padding:1rem}
+    .modal-content{max-width:92%;max-height:92%;border-radius:8px;object-fit:contain}
+    @media(max-width:820px){.wrap{grid-template-columns:1fr;gap:20px}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}nav a{border:1px solid var(--line);border-radius:999px;padding:4px 8px}}
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="tag">Laboratorio práctico #5 · Azure Blob Storage</div>
+    <h1>Proyecto guiado: Compartir archivos de forma segura</h1>
+    <p class="lead">Crear un contenedor privado, compartir temporalmente un blob mediante una firma SAS vinculada a una directiva almacenada, revocar el acceso y aplicar una regla de ciclo de vida.</p>
+    <div class="chips"><span class="chip">Gema San</span><span class="chip">Azure Storage</span><span class="chip">SAS · Lifecycle Management</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav aria-label="Índice del laboratorio">
+    <span class="sep">Índice</span>
+    <a href="#resumen">1. Resumen</a>
+    <a href="#ejercicio1">2. Contenedor y archivo</a>
+    <a href="#ejercicio2">3. Directiva y SAS</a>
+    <a href="#ejercicio3">4. Probar el acceso</a>
+    <a href="#ejercicio4">5. Revocar el acceso</a>
+    <a href="#ejercicio5">6. Ciclo de vida</a>
+    <a href="#limpieza">7. Limpieza</a>
+    <span class="sep" style="margin-top:12px">Navegación</span>
+    <a href="index.html">← Inicio</a>
+  </nav>
+
+  <main>
+    <section id="resumen">
+      <h2>1. Resumen del laboratorio</h2>
+      <p>Este proyecto guiado demuestra cómo compartir un archivo de Azure Blob Storage sin hacer público el contenedor. El acceso temporal se obtiene mediante una <strong>firma de acceso compartido (SAS)</strong> basada en una <strong>directiva de acceso almacenada</strong>.</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>Elemento</th><th>Valor de la práctica</th></tr></thead>
+        <tbody>
+          <tr><td>Cuenta de almacenamiento</td><td><code>stgpflexchqgsc123</code></td></tr>
+          <tr><td>Contenedor privado</td><td><code>partner-drop</code></td></tr>
+          <tr><td>Archivo compartido</td><td><code>monthly-report.txt</code></td></tr>
+          <tr><td>Directiva almacenada</td><td><code>partner-read-policy</code></td></tr>
+          <tr><td>Permiso SAS</td><td>Lectura (<code>r</code>)</td></tr>
+          <tr><td>Acceso protegido</td><td>SAS solo mediante HTTPS</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Idea clave:</b> una SAS es una credencial temporal incluida en una URL. La directiva almacenada permite modificar o revocar el acceso administrándolo desde un identificador centralizado.</div>
+    </section>
+
+    <section id="ejercicio1">
+      <h2>2. Ejercicio 1: Contenedor privado y archivo</h2>
+      <p>Se crea una cuenta de almacenamiento y el contenedor privado <code>partner-drop</code>. Después se carga el informe <code>monthly-report.txt</code>, que permanece no disponible públicamente.</p>
+      <div class="screenshot-card">
+        <img src="images/lab5-ejercicio1-contenedor-informe.png" alt="Contenedor privado partner-drop con el archivo monthly-report.txt y su contenido" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 1: el contenedor contiene el informe y el método de autenticación está configurado mediante clave de acceso.</div>
+      </div>
+    </section>
+
+    <section id="ejercicio2">
+      <h2>3. Ejercicio 2: Directiva almacenada y SAS</h2>
+      <p>Se crea una directiva de acceso almacenada con permiso de lectura. A continuación se genera una SAS asociada a esa directiva, con fechas de inicio y vencimiento y protocolo HTTPS exclusivo.</p>
+      <div class="screenshot-card">
+        <img src="images/lab5-ejercicio2-politica-sas.png" alt="Generación de una SAS desde la directiva almacenada partner-read-policy" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 2: la SAS usa <code>partner-read-policy</code>, solo permite lectura y está limitada a HTTPS.</div>
+      </div>
+      <div class="callout"><b>Seguridad:</b> no publiques tokens SAS ni sus URLs completas. La captura utilizada en la documentación debe ocultar o eliminar las credenciales temporales.</div>
+    </section>
+
+    <section id="ejercicio3">
+      <h2>4. Ejercicio 3: Verificar acceso directo y acceso SAS</h2>
+      <p>Primero se prueba la URL del blob sin parámetros SAS. Como el contenedor es privado, Azure bloquea el acceso directo y devuelve <code>PublicAccessNotPermitted</code>. Después se utiliza el enlace SAS y el contenido del informe se muestra correctamente.</p>
+      <div class="screenshot-card">
+        <img src="images/lab5-ejercicio3-acceso-directo-bloqueado.png" alt="Error PublicAccessNotPermitted al intentar abrir el blob sin SAS" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3A: el acceso público directo está bloqueado.</div>
+      </div>
+      <div class="screenshot-card">
+        <img src="images/lab5-ejercicio3-acceso-con-sas.png" alt="Contenido mensual visible al abrir el blob con una URL SAS válida" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3B: el enlace SAS concede acceso temporal de lectura al informe.</div>
+      </div>
+    </section>
+
+    <section id="ejercicio4">
+      <h2>5. Ejercicio 4: Eliminar la directiva y revocar el SAS</h2>
+      <p>Al eliminar la directiva de acceso almacenada asociada a la SAS, el enlace deja de ser válido aunque todavía incluya el identificador antiguo y las firmas originales.</p>
+      <div class="screenshot-card">
+        <img src="images/lab5-ejercicio4-sas-revocado.png" alt="Error AuthenticationFailed después de eliminar la directiva almacenada" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 4: Azure devuelve <code>AuthenticationFailed</code> porque no encuentra el identificador de la directiva eliminada.</div>
+      </div>
+      <div class="callout"><b>Revocación inmediata:</b> las SAS vinculadas a una directiva almacenada pueden revocarse eliminando o modificando la directiva, sin tener que esperar a que expire el token.</div>
+    </section>
+
+    <section id="ejercicio5">
+      <h2>6. Ejercicio 5: Regla de administración del ciclo de vida</h2>
+      <p>Se revisa una regla de administración del ciclo de vida habilitada denominada <code>eliminar_archivos_compartidos</code>. La regla aplica a blobs de bloques del contenedor <code>partner-drop/</code> y elimina los objetos 30 días después de su última modificación.</p>
+      <div class="screenshot-card">
+        <img src="images/lab5-ejercicio5-regla-ciclo-vida.png" alt="Configuración JSON de la regla de ciclo de vida para eliminar blobs compartidos después de 30 días" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 5: la acción elimina blobs del tipo <code>blockBlob</code> dentro del prefijo <code>partner-drop/</code> tras 30 días.</div>
+      </div>
+      <div class="callout"><b>Lectura de la regla:</b> <code>baseBlob.delete.daysAfterModificationGreaterThan: 30</code> significa que el blob se elimina una vez superados los 30 días desde su última modificación.</div>
+    </section>
+
+    <section id="limpieza">
+      <h2>7. Limpieza de recursos</h2>
+      <p>Para finalizar el laboratorio, se procede a la limpieza de recursos como en los laboratorios anteriores: se eliminan la cuenta de almacenamiento y cualquier recurso derivado creado durante el ejercicio.</p>
+      <div class="callout"><b>Laboratorio completado:</b> acceso privado comprobado, SAS generado desde una directiva almacenada, acceso temporal validado, SAS revocado mediante la eliminación de la directiva y ciclo de vida revisado.</div>
+    </section>
+  </main>
+</div>
+
+<div id="imageModal" class="modal" onclick="closeModal()" role="dialog" aria-modal="true" aria-label="Vista ampliada de la captura">
+  <img id="modalImg" class="modal-content" alt="Vista ampliada de la captura">
+</div>
+<footer>Gema San · Sueña. Aprende. Crece.</footer>
+<script>
+  function zoomImage(src, alt) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    modal.style.display = 'flex';
+    modalImg.src = src;
+    modalImg.alt = alt || 'Vista ampliada de la captura';
+  }
+  function closeModal() { document.getElementById('imageModal').style.display = 'none'; }
+  document.addEventListener('keydown', function(event) { if (event.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
