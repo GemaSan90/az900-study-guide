@@ -34,6 +34,7 @@ Manuales y apuntes visuales para preparar el examen **AZ-900**, con explicacione
 - [Laboratorio 4: Configurar el nuevo acceso de los empleados](laboratorio-4.html)
 - [Laboratorio 5: Compartir archivos de forma segura](laboratorio-5.html) — Contenedor privado, SAS desde directiva almacenada, revocación y ciclo de vida.
 - [Laboratorio 6: Configuración de límites de protección de costos en Azure](laboratorio-6.html) — Etiquetas de seguimiento, presupuesto con alertas y Azure Policy para controlar ubicaciones.
+- [Laboratorio 7: Supervisión de Azure con alertas del registro de actividad y estado del servicio](laboratorio-7.html) — Grupo de acciones, alerta de Service Health y alerta para eliminaciones de grupos de recursos.
 
 ### Capturas del Laboratorio 5
 
@@ -64,6 +65,21 @@ images/lab6-ejercicio3-bloqueo-ubicacion-no-permitida.png
 ```
 
 Antes de subirlas, oculta direcciones de correo, identificadores de suscripción o facturación y cualquier otro dato personal o confidencial que aparezca en el portal.
+
+### Capturas del Laboratorio 7
+
+Guarda las capturas del nuevo laboratorio en `images/` con estos nombres:
+
+```text
+images/lab7-ejercicio1-grupo-acciones.png
+images/lab7-ejercicio1-prueba-grupo-acciones.png
+images/lab7-ejercicio2-alerta-service-health.png
+images/lab7-ejercicio3-reglas-alerta.png
+images/lab7-ejercicio3-detalles-alerta-service-health.png
+images/lab7-ejercicio3-detalles-alerta-registro-actividad.png
+```
+
+Antes de subirlas, oculta direcciones de correo, identificadores de suscripción y cualquier otro dato personal o confidencial que aparezca en el portal.
 
 ---
 

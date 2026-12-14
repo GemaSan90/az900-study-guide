@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Laboratorio 7: Supervisión de Azure con alertas | Guía AZ-900</title>
+  <meta name="description" content="Proyecto guiado de Azure Monitor: crear y probar un grupo de acciones, configurar una alerta de Service Health y detectar eliminaciones de grupos de recursos en el registro de actividad.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-block:36px 72px}
+    nav{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+    nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line)}
+    nav a:hover,nav a:focus-visible{color:var(--azure);border-left-color:var(--azure);outline:none}
+    nav .sep{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px}
+    .screenshot-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+    .screenshot-card img{width:100%;height:auto;display:block;cursor:zoom-in;transition:opacity .2s}
+    .screenshot-card img:hover{opacity:.9}
+    .screenshot-caption{padding:10px 14px;background:var(--surface2);font:500 13px var(--mono);color:var(--muted);border-top:1px solid var(--line)}
+    .modal{display:none;position:fixed;z-index:1000;inset:0;background:rgba(7,13,23,.92);justify-content:center;align-items:center;padding:1rem}
+    .modal-content{max-width:92%;max-height:92%;border-radius:8px;object-fit:contain}
+    @media(max-width:820px){.wrap{grid-template-columns:1fr;gap:20px}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}nav a{border:1px solid var(--line);border-radius:999px;padding:4px 8px}}
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="tag">Laboratorio práctico #7 · Azure Monitor y Service Health</div>
+    <h1>Proyecto guiado: Supervisión de Azure con alertas del registro de actividad y estado del servicio</h1>
+    <p class="lead">Configurar notificaciones reutilizables, recibir avisos sobre el estado de los servicios de Azure y detectar operaciones administrativas importantes mediante alertas.</p>
+    <div class="chips"><span class="chip">Gema San</span><span class="chip">Azure Monitor</span><span class="chip">Service Health · Activity Log</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav aria-label="Índice del laboratorio">
+    <span class="sep">Índice</span>
+    <a href="#resumen">1. Resumen</a>
+    <a href="#ejercicio1">2. Grupo de acciones</a>
+    <a href="#ejercicio2">3. Alerta de Service Health</a>
+    <a href="#ejercicio3">4. Alerta del registro</a>
+    <a href="#limpieza">5. Limpieza</a>
+    <span class="sep" style="margin-top:12px">Navegación</span>
+    <a href="index.html">← Inicio</a>
+  </nav>
+
+  <main>
+    <section id="resumen">
+      <h2>1. Resumen del laboratorio</h2>
+      <p>En este proyecto guiado se configura Azure para notificar tanto incidencias o mantenimiento de servicios como operaciones administrativas realizadas en los recursos. Un grupo de acciones define cómo se envían las notificaciones y puede reutilizarse en varias reglas.</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>Elemento</th><th>Valor de la práctica</th></tr></thead>
+        <tbody>
+          <tr><td>Grupo de recursos</td><td><code>rg-gp-monitoring-alerts</code></td></tr>
+          <tr><td>Grupo de acciones</td><td><code>ag-gp-ops-email</code> · nombre corto <code>OpsEmail</code></td></tr>
+          <tr><td>Acción de notificación</td><td>Correo electrónico · <code>ops-team-email</code></td></tr>
+          <tr><td>Alerta de estado del servicio</td><td><code>ar-gp-service-health</code></td></tr>
+          <tr><td>Alerta del registro de actividad</td><td><code>ar-gp-activity-delete</code></td></tr>
+          <tr><td>Operación supervisada</td><td>Eliminación de un grupo de recursos</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Diferencia importante:</b> Service Health informa de problemas y mantenimiento de los servicios de Azure que pueden afectarte. Una alerta del registro de actividad detecta operaciones del plano de control, como la eliminación de un grupo de recursos.</div>
+    </section>
+
+    <section id="ejercicio1">
+      <h2>2. Ejercicio 1: Creación de un grupo de acciones</h2>
+      <p>Se crea el grupo de acciones <code>ag-gp-ops-email</code>, con nombre corto <code>OpsEmail</code>, en <code>rg-gp-monitoring-alerts</code>. Se añade una notificación de correo denominada <code>ops-team-email</code> y se ejecuta una prueba para verificar que la acción está configurada correctamente.</p>
+      <div class="screenshot-card">
+        <img src="images/lab7-ejercicio1-grupo-acciones.png" alt="Grupo de acciones ag-gp-ops-email habilitado con una acción de correo" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 1A: el grupo de acciones está habilitado y contiene una notificación de correo.</div>
+      </div>
+      <div class="screenshot-card">
+        <img src="images/lab7-ejercicio1-prueba-grupo-acciones.png" alt="Prueba completada correctamente para el grupo de acciones ag-gp-ops-email" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 1B: Azure confirma que la prueba de la notificación de correo se completó correctamente.</div>
+      </div>
+      <div class="callout"><b>Seguridad:</b> antes de compartir la evidencia, oculta el correo electrónico y el identificador de suscripción que aparecen en el portal.</div>
+    </section>
+
+    <section id="ejercicio2">
+      <h2>3. Ejercicio 2: Creación de una alerta de Service Health</h2>
+      <p>Se configura la alerta <code>ar-gp-service-health</code> para todos los servicios y regiones, con ámbito de suscripción. La regla contempla mantenimiento planeado y problemas de servicio, y utiliza el grupo de acciones <code>ag-gp-ops-email</code> para las notificaciones.</p>
+      <div class="screenshot-card">
+        <img src="images/lab7-ejercicio2-alerta-service-health.png" alt="Alerta de Service Health ar-gp-service-health habilitada en el ámbito de suscripción" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 2: la alerta de estado del servicio está habilitada y configurada para la suscripción.</div>
+      </div>
+      <div class="callout"><b>Qué supervisa:</b> las notificaciones de Service Health ayudan a conocer incidencias y mantenimiento de Azure; no registran las acciones administrativas realizadas por los usuarios.</div>
+    </section>
+
+    <section id="ejercicio3">
+      <h2>4. Ejercicio 3: Creación de una alerta del registro de actividad</h2>
+      <p>Se crea la regla <code>ar-gp-activity-delete</code> para el grupo de recursos <code>rg-gp-monitoring-alerts</code>. La condición filtra eventos de categoría <code>Administrative</code> cuya operación sea la eliminación de un grupo de recursos. La regla tiene gravedad 4 (Detallado) y envía la notificación mediante <code>ag-gp-ops-email</code>.</p>
+      <div class="screenshot-card">
+        <img src="images/lab7-ejercicio3-reglas-alerta.png" alt="Lista de reglas de alerta que incluye las alertas de actividad y Service Health habilitadas" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3A: aparecen habilitadas la alerta de actividad y la alerta de Service Health.</div>
+      </div>
+      <div class="screenshot-card">
+        <img src="images/lab7-ejercicio3-detalles-alerta-service-health.png" alt="Detalles de la alerta de Service Health con mantenimiento planeado, problemas de servicio y grupo de acciones de correo" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3B: detalle de la alerta de Service Health y del grupo de acciones asociado.</div>
+      </div>
+      <div class="screenshot-card">
+        <img src="images/lab7-ejercicio3-detalles-alerta-registro-actividad.png" alt="Detalles de la alerta del registro de actividad al eliminar un grupo de recursos" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3C: la regla detecta la operación de eliminación de grupos de recursos en el ámbito configurado.</div>
+      </div>
+      <div class="callout"><b>Resultado:</b> el grupo de acciones centraliza la notificación de ambas reglas, mientras que cada alerta supervisa un tipo distinto de evento.</div>
+    </section>
+
+    <section id="limpieza">
+      <h2>5. Limpieza de recursos</h2>
+      <p>Al terminar, elimina el grupo de recursos <code>rg-gp-monitoring-alerts</code> y los recursos de supervisión creados para la práctica si ya no los necesitas. Comprueba también si quedan reglas de alerta o grupos de acciones asociados fuera de ese grupo de recursos y elimínalos para evitar mantener configuraciones innecesarias.</p>
+      <p>Realiza la limpieza siguiendo el mismo procedimiento utilizado en los laboratorios anteriores. No se incluye una captura adicional para este paso.</p>
+      <div class="callout"><b>Laboratorio completado:</b> se probó un grupo de acciones y se configuraron alertas para el estado del servicio y para una operación administrativa del registro de actividad.</div>
+    </section>
+  </main>
+</div>
+
+<div id="imageModal" class="modal" onclick="closeModal()" role="dialog" aria-modal="true" aria-label="Vista ampliada de la captura">
+  <img id="modalImg" class="modal-content" alt="Vista ampliada de la captura">
+</div>
+<footer>Gema San · Sueña. Aprende. Crece.</footer>
+<script>
+  function zoomImage(src, alt) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    modal.style.display = 'flex';
+    modalImg.src = src;
+    modalImg.alt = alt || 'Vista ampliada de la captura';
+  }
+  function closeModal() { document.getElementById('imageModal').style.display = 'none'; }
+  document.addEventListener('keydown', function(event) { if (event.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
