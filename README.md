@@ -33,6 +33,7 @@ Manuales y apuntes visuales para preparar el examen **AZ-900**, con explicacione
 - [Laboratorio 3: Punto de conexión web con Azure Functions](laboratorio-3.html)
 - [Laboratorio 4: Configurar el nuevo acceso de los empleados](laboratorio-4.html)
 - [Laboratorio 5: Compartir archivos de forma segura](laboratorio-5.html) — Contenedor privado, SAS desde directiva almacenada, revocación y ciclo de vida.
+- [Laboratorio 6: Configuración de límites de protección de costos en Azure](laboratorio-6.html) — Etiquetas de seguimiento, presupuesto con alertas y Azure Policy para controlar ubicaciones.
 
 ### Capturas del Laboratorio 5
 
@@ -48,6 +49,21 @@ images/lab5-ejercicio5-regla-ciclo-vida.png
 ```
 
 Antes de subir las capturas, elimina o oculta los tokens SAS y las URLs completas que puedan aparecer. Estas credenciales funcionan como contraseñas temporales.
+
+### Capturas del Laboratorio 6
+
+Guarda las capturas del nuevo laboratorio en `images/` con estos nombres:
+
+```text
+images/lab6-ejercicio1-etiquetas-cuenta-almacenamiento.png
+images/lab6-ejercicio1-etiquetas-grupo-recursos.png
+images/lab6-ejercicio2-presupuesto-alertas.png
+images/lab6-ejercicio3-asignacion-politica-ubicaciones.png
+images/lab6-ejercicio3-cumplimiento-ubicacion-permitida.png
+images/lab6-ejercicio3-bloqueo-ubicacion-no-permitida.png
+```
+
+Antes de subirlas, oculta direcciones de correo, identificadores de suscripción o facturación y cualquier otro dato personal o confidencial que aparezca en el portal.
 
 ---
 

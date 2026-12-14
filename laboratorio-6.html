@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Laboratorio 6: Protección de costos en Azure | Guía AZ-900</title>
+  <meta name="description" content="Proyecto guiado de Azure Cost Management: seguimiento mediante etiquetas, presupuesto mensual con alertas y control de ubicaciones con Azure Policy.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-block:36px 72px}
+    nav{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+    nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line)}
+    nav a:hover,nav a:focus-visible{color:var(--azure);border-left-color:var(--azure);outline:none}
+    nav .sep{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px}
+    .screenshot-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+    .screenshot-card img{width:100%;height:auto;display:block;cursor:zoom-in;transition:opacity .2s}
+    .screenshot-card img:hover{opacity:.9}
+    .screenshot-caption{padding:10px 14px;background:var(--surface2);font:500 13px var(--mono);color:var(--muted);border-top:1px solid var(--line)}
+    .modal{display:none;position:fixed;z-index:1000;inset:0;background:rgba(7,13,23,.92);justify-content:center;align-items:center;padding:1rem}
+    .modal-content{max-width:92%;max-height:92%;border-radius:8px;object-fit:contain}
+    @media(max-width:820px){.wrap{grid-template-columns:1fr;gap:20px}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}nav a{border:1px solid var(--line);border-radius:999px;padding:4px 8px}}
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="tag">Laboratorio práctico #6 · Azure Cost Management</div>
+    <h1>Proyecto guiado: Configuración de límites de protección de costos en Azure</h1>
+    <p class="lead">Organizar los costos con etiquetas, establecer un presupuesto mensual con alertas y comprobar cómo Azure Policy puede impedir la creación de recursos en ubicaciones no permitidas.</p>
+    <div class="chips"><span class="chip">Gema San</span><span class="chip">Azure Cost Management</span><span class="chip">Azure Policy · Etiquetas</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav aria-label="Índice del laboratorio">
+    <span class="sep">Índice</span>
+    <a href="#resumen">1. Resumen</a>
+    <a href="#ejercicio1">2. Etiquetas de costos</a>
+    <a href="#ejercicio2">3. Presupuesto y alertas</a>
+    <a href="#ejercicio3">4. Azure Policy</a>
+    <a href="#limpieza">5. Limpieza</a>
+    <span class="sep" style="margin-top:12px">Navegación</span>
+    <a href="index.html">← Inicio</a>
+  </nav>
+
+  <main>
+    <section id="resumen">
+      <h2>1. Resumen del laboratorio</h2>
+      <p>En este proyecto guiado se aplican controles de administración y gobernanza para hacer más visibles y previsibles los costos de Azure. Las etiquetas permiten clasificar recursos; un presupuesto avisa al alcanzar umbrales de gasto; y Azure Policy controla en qué ubicaciones se pueden desplegar recursos.</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>Elemento</th><th>Valor de la práctica</th></tr></thead>
+        <tbody>
+          <tr><td>Grupo de recursos</td><td><code>rg-gp-cost-guardrails</code></td></tr>
+          <tr><td>Cuenta de almacenamiento</td><td><code>stgpcostguardgsc123</code></td></tr>
+          <tr><td>Etiquetas</td><td><code>environment: pilot</code> y <code>owner: it-team</code></td></tr>
+          <tr><td>Presupuesto</td><td><code>gp-pilot-budget</code> · 10 USD al mes</td></tr>
+          <tr><td>Umbrales de alerta</td><td>Coste real al 80 % (8 USD) y al 100 % (10 USD)</td></tr>
+          <tr><td>Directiva</td><td><code>Ubicaciones permitidas</code></td></tr>
+          <tr><td>Ubicación permitida comprobada</td><td>Spain Central</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Idea clave:</b> un presupuesto genera alertas, pero no limita ni detiene automáticamente el consumo. Azure Policy sí puede denegar una implementación que incumpla una regla, como seleccionar una ubicación no permitida.</div>
+    </section>
+
+    <section id="ejercicio1">
+      <h2>2. Ejercicio 1: Aplicación de etiquetas de seguimiento de costos</h2>
+      <p>Se aplican las etiquetas <code>environment = pilot</code> y <code>owner = it-team</code> al grupo de recursos <code>rg-gp-cost-guardrails</code> y a la cuenta de almacenamiento <code>stgpcostguardgsc123</code>. Usar los mismos pares nombre-valor facilita clasificar y agrupar los costos relacionados.</p>
+      <div class="screenshot-card">
+        <img src="images/lab6-ejercicio1-etiquetas-cuenta-almacenamiento.png" alt="Etiquetas environment pilot y owner it-team aplicadas a la cuenta de almacenamiento" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 1A: la cuenta de almacenamiento tiene las etiquetas <code>environment: pilot</code> y <code>owner: it-team</code>.</div>
+      </div>
+      <div class="screenshot-card">
+        <img src="images/lab6-ejercicio1-etiquetas-grupo-recursos.png" alt="Etiquetas environment pilot y owner it-team aplicadas al grupo de recursos" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 1B: el grupo de recursos comparte las mismas etiquetas para mantener una clasificación coherente.</div>
+      </div>
+      <div class="callout"><b>Seguimiento:</b> las etiquetas no reducen el consumo ni cambian los permisos del recurso; aportan metadatos para organizar y analizar costos.</div>
+    </section>
+
+    <section id="ejercicio2">
+      <h2>3. Ejercicio 2: Creación de presupuestos y alertas</h2>
+      <p>Se crea el presupuesto mensual <code>gp-pilot-budget</code> con un importe de <strong>10 USD</strong> en el ámbito de la cuenta de facturación. Se configuran alertas de coste real al alcanzar el 80 % (8 USD) y el 100 % (10 USD). La captura muestra un gasto evaluado de 0 USD en el momento de la consulta y no tiene ningún grupo de acciones asociado.</p>
+      <div class="screenshot-card">
+        <img src="images/lab6-ejercicio2-presupuesto-alertas.png" alt="Presupuesto mensual gp-pilot-budget de 10 USD con alertas de coste real al 80 y 100 por ciento" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 2: presupuesto mensual de 10 USD y alertas en 8 USD y 10 USD.</div>
+      </div>
+      <div class="callout"><b>Importante:</b> las alertas notifican que se ha alcanzado un umbral; el presupuesto no bloquea recursos ni impone un límite de gasto.</div>
+    </section>
+
+    <section id="ejercicio3">
+      <h2>4. Ejercicio 3: Asignar y probar una política de Azure Policy</h2>
+      <p>Se asigna la definición <strong>Ubicaciones permitidas</strong> al ámbito del grupo de recursos <code>rg-gp-cost-guardrails</code>. La cuenta de almacenamiento existente, ubicada en Spain Central, aparece como compatible. Para probar la directiva, se inicia la creación de otra cuenta en South Africa North; Azure señala que la ubicación no está permitida y no deja continuar con la implementación.</p>
+      <div class="screenshot-card">
+        <img src="images/lab6-ejercicio3-asignacion-politica-ubicaciones.png" alt="Asignación de la directiva Ubicaciones permitidas en el ámbito del grupo de recursos" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3A: vista de cumplimiento de directivas en el ámbito <code>rg-gp-cost-guardrails</code>.</div>
+      </div>
+      <div class="screenshot-card">
+        <img src="images/lab6-ejercicio3-cumplimiento-ubicacion-permitida.png" alt="Cuenta de almacenamiento en Spain Central con estado compatible con la directiva" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3B: la cuenta de almacenamiento en Spain Central aparece como compatible.</div>
+      </div>
+      <div class="screenshot-card">
+        <img src="images/lab6-ejercicio3-bloqueo-ubicacion-no-permitida.png" alt="Azure Policy impide crear una cuenta de almacenamiento en South Africa North" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3C: la directiva marca South Africa North como ubicación no permitida durante la creación.</div>
+      </div>
+      <div class="callout"><b>Lectura de la prueba:</b> la ubicación permitida pasa la evaluación; la ubicación no autorizada se rechaza antes de crear el recurso.</div>
+    </section>
+
+    <section id="limpieza">
+      <h2>5. Limpieza de recursos</h2>
+      <p>Al terminar, elimina el grupo de recursos <code>rg-gp-cost-guardrails</code> para borrar la cuenta de almacenamiento y los demás recursos de la práctica y evitar cargos posteriores. El presupuesto es una herramienta de seguimiento y no genera por sí mismo consumo de recursos; elimínalo también si ya no necesitas sus alertas.</p>
+      <p>La limpieza se realiza siguiendo el mismo procedimiento utilizado en los laboratorios anteriores. No se incluye una captura adicional para este paso.</p>
+      <div class="callout"><b>Laboratorio completado:</b> recursos etiquetados para su seguimiento, presupuesto mensual con alertas configurado y cumplimiento de ubicaciones permitido comprobado con Azure Policy.</div>
+    </section>
+  </main>
+</div>
+
+<div id="imageModal" class="modal" onclick="closeModal()" role="dialog" aria-modal="true" aria-label="Vista ampliada de la captura">
+  <img id="modalImg" class="modal-content" alt="Vista ampliada de la captura">
+</div>
+<footer>Gema San · Sueña. Aprende. Crece.</footer>
+<script>
+  function zoomImage(src, alt) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    modal.style.display = 'flex';
+    modalImg.src = src;
+    modalImg.alt = alt || 'Vista ampliada de la captura';
+  }
+  function closeModal() { document.getElementById('imageModal').style.display = 'none'; }
+  document.addEventListener('keydown', function(event) { if (event.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
