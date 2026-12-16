@@ -35,6 +35,7 @@ Manuales y apuntes visuales para preparar el examen **AZ-900**, con explicacione
 - [Laboratorio 5: Compartir archivos de forma segura](laboratorio-5.html) — Contenedor privado, SAS desde directiva almacenada, revocación y ciclo de vida.
 - [Laboratorio 6: Configuración de límites de protección de costos en Azure](laboratorio-6.html) — Etiquetas de seguimiento, presupuesto con alertas y Azure Policy para controlar ubicaciones.
 - [Laboratorio 7: Supervisión de Azure con alertas del registro de actividad y estado del servicio](laboratorio-7.html) — Grupo de acciones, alerta de Service Health y alerta para eliminaciones de grupos de recursos.
+- [Laboratorio 8: Administración de recursos de Azure con Cloud Shell y la CLI de Azure](laboratorio-8.html) — Creación y enumeración de recursos, etiquetado, consultas con JMESPath y limpieza.
 
 ### Capturas del Laboratorio 5
 
@@ -80,6 +81,21 @@ images/lab7-ejercicio3-detalles-alerta-registro-actividad.png
 ```
 
 Antes de subirlas, oculta direcciones de correo, identificadores de suscripción y cualquier otro dato personal o confidencial que aparezca en el portal.
+
+### Capturas del Laboratorio 8
+
+Guarda las capturas del laboratorio en `images/` con estos nombres:
+
+```text
+images/lab8-ejercicio1-grupo-recursos-creado.png
+images/lab8-ejercicio2-cuentas-almacenamiento.png
+images/lab8-ejercicio3-etiquetas-grupo.png
+images/lab8-ejercicio3-etiquetas-filtro-resources.png
+images/lab8-ejercicio3-comparacion-portal.png
+images/lab8-ejercicio3-limpieza-recursos.png
+```
+
+Antes de subirlas, oculta nombres de usuario, identificadores de suscripción y cualquier otro dato personal o confidencial que aparezca en el portal.
 
 ---
 

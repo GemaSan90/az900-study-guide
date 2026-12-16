@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Laboratorio 8: Cloud Shell y Azure CLI | Guía AZ-900</title>
+  <meta name="description" content="Proyecto guiado para administrar recursos de Azure desde Cloud Shell y la CLI de Azure mediante Bash, grupos de recursos, almacenamiento, etiquetas y limpieza.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding-block:36px 72px}
+    nav{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+    nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line)}
+    nav a:hover,nav a:focus-visible{color:var(--azure);border-left-color:var(--azure);outline:none}
+    nav .sep{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px}
+    .screenshot-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+    .screenshot-card img{width:100%;height:auto;display:block;cursor:zoom-in;transition:opacity .2s}
+    .screenshot-card img:hover{opacity:.9}
+    .screenshot-caption{padding:10px 14px;background:var(--surface2);font:500 13px var(--mono);color:var(--muted);border-top:1px solid var(--line)}
+    .modal{display:none;position:fixed;z-index:1000;inset:0;background:rgba(7,13,23,.92);justify-content:center;align-items:center;padding:1rem}
+    .modal-content{max-width:92%;max-height:92%;border-radius:8px;object-fit:contain}
+    @media(max-width:820px){.wrap{grid-template-columns:1fr;gap:20px}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}nav a{border:1px solid var(--line);border-radius:999px;padding:4px 8px}}
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="tag">Laboratorio práctico #8 · Cloud Shell y Azure CLI</div>
+    <h1>Proyecto guiado: Administración de recursos de Azure con Cloud Shell y la CLI de Azure</h1>
+    <p class="lead">Crear, consultar, etiquetar y eliminar recursos de Azure desde Bash con Azure CLI, y comprobar los resultados en el portal.</p>
+    <div class="chips"><span class="chip">Gema San</span><span class="chip">Azure Cloud Shell</span><span class="chip">Bash · Azure CLI · JMESPath</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav aria-label="Índice del laboratorio">
+    <span class="sep">Índice</span>
+    <a href="#resumen">1. Resumen</a>
+    <a href="#ejercicio1">2. Apertura y grupo</a>
+    <a href="#ejercicio2">3. Crear y enumerar</a>
+    <a href="#ejercicio3">4. Etiquetar y limpiar</a>
+    <a href="#limpieza">5. Limpieza final</a>
+    <span class="sep" style="margin-top:12px">Navegación</span>
+    <a href="index.html">← Inicio</a>
+  </nav>
+
+  <main>
+    <section id="resumen">
+      <h2>1. Resumen del laboratorio</h2>
+      <p>Este proyecto guía el uso de Azure Cloud Shell para administrar recursos desde línea de comandos. Se combina Bash con Azure CLI para crear un grupo de recursos, desplegar recursos de almacenamiento, enumerarlos, aplicar etiquetas y eliminar el conjunto completo al finalizar.</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>Elemento</th><th>Valor de la práctica</th></tr></thead>
+        <tbody>
+          <tr><td>Entorno</td><td>Azure Cloud Shell con Bash</td></tr>
+          <tr><td>Grupo de recursos</td><td><code>rg-gp-cli-demo</code></td></tr>
+          <tr><td>Ubicación</td><td><code>spaincentral</code></td></tr>
+          <tr><td>Cuentas de almacenamiento</td><td><code>stgpclidemo9026</code> y <code>stgpclidemo9027</code></td></tr>
+          <tr><td>Etiquetas del grupo</td><td><code>environment=test</code> · <code>department=it-ops</code></td></tr>
+          <tr><td>Etiquetas individuales</td><td><code>development/test</code> y <code>operations/test</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Qué demuestra la práctica:</b> Azure CLI permite automatizar operaciones en el plano de control. Un solo grupo de recursos reúne recursos con una misma finalidad y facilita administrarlos y eliminarlos de forma conjunta.</div>
+    </section>
+
+    <section id="ejercicio1">
+      <h2>2. Ejercicio 1: Apertura de Cloud Shell y creación del grupo de recursos</h2>
+      <p>Se abre Azure Cloud Shell en modo Bash y se ejecuta <code>az group create</code> para crear el grupo <code>rg-gp-cli-demo</code> en <code>spaincentral</code>. Después se consulta con <code>az group show --name rg-gp-cli-demo --output table</code>.</p>
+      <div class="screenshot-card">
+        <img src="images/lab8-ejercicio1-grupo-recursos-creado.png" alt="Azure CLI crea y muestra el grupo de recursos rg-gp-cli-demo en Spain Central" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 1: el grupo de recursos se crea correctamente y aparece con la ubicación Spain Central.</div>
+      </div>
+      <div class="tablebox"><table>
+        <thead><tr><th>Comando</th><th>Objetivo</th></tr></thead>
+        <tbody>
+          <tr><td><code>az group create --name rg-gp-cli-demo --location spaincentral</code></td><td>Crear el contenedor administrativo.</td></tr>
+          <tr><td><code>az group show --name rg-gp-cli-demo --output table</code></td><td>Comprobar nombre y ubicación.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Punto clave:</b> el grupo de recursos no contiene por sí mismo un recurso informático; organiza y administra los recursos creados dentro de él.</div>
+    </section>
+
+    <section id="ejercicio2">
+      <h2>3. Ejercicio 2: Creación y enumeración de recursos con la CLI</h2>
+      <p>Dentro del grupo se trabajan cuentas de almacenamiento globalmente únicas. La salida de <code>az resource list</code> permite enumerar los recursos filtrando por grupo y tipo.</p>
+      <div class="screenshot-card">
+        <img src="images/lab8-ejercicio2-cuentas-almacenamiento.png" alt="Azure CLI enumera dos cuentas de almacenamiento dentro del grupo rg-gp-cli-demo" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 2A: las cuentas aparecen como recursos de almacenamiento con estado Succeeded.</div>
+      </div>
+      <div class="tablebox"><table>
+        <thead><tr><th>Consulta</th><th>Resultado esperado</th></tr></thead>
+        <tbody>
+          <tr><td><code>az resource list --resource-group rg-gp-cli-demo --output table</code></td><td>Lista todos los recursos del grupo.</td></tr>
+          <tr><td><code>az resource list --resource-group rg-gp-cli-demo --resource-type Microsoft.Storage/storageAccounts --output table</code></td><td>Filtra solo las cuentas de almacenamiento.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Varias cuentas en una práctica:</b> Azure añade sufijos aleatorios o únicos a los nombres para evitar que dos personas creen el mismo nombre DNS global.</div>
+    </section>
+
+    <section id="ejercicio3">
+      <h2>4. Ejercicio 3: Etiquetar, consultar y limpiar recursos</h2>
+      <p>Se añaden etiquetas al grupo de recursos y después se etiquetan individualmente las cuentas de almacenamiento. Azure CLI permite consultar valores directamente mediante JMESPath y filtrar recursos por etiqueta.</p>
+
+      <div class="screenshot-card">
+        <img src="images/lab8-ejercicio3-etiquetas-grupo.png" alt="El grupo de recursos incluye las etiquetas environment test y department it-ops" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3A: el grupo contiene las etiquetas environment=test y department=it-ops.</div>
+      </div>
+
+      <div class="tablebox"><table>
+        <thead><tr><th>Etiqueta</th><th>Ejemplo de uso</th></tr></thead>
+        <tbody>
+          <tr><td><code>environment=test</code></td><td>Clasifica el entorno de desarrollo o pruebas.</td></tr>
+          <tr><td><code>department=it-ops</code></td><td>Asocia el recurso al departamento responsable.</td></tr>
+          <tr><td><code>department=development</code></td><td>Identifica la cuenta destinada a desarrollo.</td></tr>
+          <tr><td><code>department=operations</code></td><td>Identifica la cuenta destinada a operaciones.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="screenshot-card">
+        <img src="images/lab8-ejercicio3-etiquetas-filtro-resources.png" alt="Azure CLI muestra etiquetas individuales y filtra una cuenta por department development" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3B: las cuentas muestran Department y Environment, y el filtro encuentra la cuenta de desarrollo.</div>
+      </div>
+
+      <pre><code>az resource list \
+  --resource-group rg-gp-cli-demo \
+  --query "[].{Name:name, Department:tags.department, Environment:tags.environment}" \
+  --output table
+
+az resource list \
+  --resource-group rg-gp-cli-demo \
+  --query "[?tags.department=='development'].{Name:name, Type:type}" \
+  --output table
+
+az resource list \
+  --resource-group rg-gp-cli-demo \
+  --query "length([])"</code></pre>
+
+      <div class="callout"><b>Consulta JMESPath:</b> el primer resultado proyecta campos concretos; el segundo filtra por el valor de una etiqueta; el tercero devuelve el número de recursos coincidentes.</div>
+
+      <div class="screenshot-card">
+        <img src="images/lab8-ejercicio3-comparacion-portal.png" alt="Portal de Azure muestra las etiquetas de la cuenta de almacenamiento creadas desde Azure CLI" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 3C: las etiquetas configuradas por CLI aparecen también en el portal de Azure.</div>
+      </div>
+      <div class="callout"><b>CLI y portal:</b> ambas interfaces usan la misma API de Azure. Los cambios realizados en una aparecen en la otra, porque modifican el mismo recurso.</div>
+    </section>
+
+    <section id="limpieza">
+      <h2>5. Limpieza de recursos</h2>
+      <p>Para retirar todos los recursos creados, se elimina el grupo completo. Azure elimina también las cuentas de almacenamiento y el resto de elementos asociados que estén dentro del grupo.</p>
+      <pre><code>az group delete --name rg-gp-cli-demo --yes --no-wait
+az group show --name rg-gp-cli-demo --output table</code></pre>
+
+      <div class="screenshot-card">
+        <img src="images/lab8-ejercicio3-limpieza-recursos.png" alt="Azure CLI elimina el grupo de recursos y confirma que ya no existe" loading="lazy" onclick="zoomImage(this.src,this.alt)">
+        <div class="screenshot-caption">📷 Evidencia 4: la eliminación se inicia y la consulta posterior confirma que el grupo ya no existe.</div>
+      </div>
+
+      <div class="callout"><b>Seguridad de la práctica:</b> antes de compartir las capturas, oculta nombres de usuario, identificadores de suscripción y cualquier otro dato personal visible en el portal.</div>
+      <div class="callout"><b>Laboratorio completado:</b> se creó y verificó un grupo de recursos, se enumeraron cuentas de almacenamiento, se aplicaron y consultaron etiquetas, se compararon CLI y portal y se realizó la limpieza completa.</div>
+    </section>
+  </main>
+</div>
+
+<div id="imageModal" class="modal" onclick="closeModal()" role="dialog" aria-modal="true" aria-label="Vista ampliada de la captura">
+  <img id="modalImg" class="modal-content" alt="Vista ampliada de la captura">
+</div>
+<footer>Gema San · Sueña. Aprende. Crece.</footer>
+<script>
+  function zoomImage(src, alt) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    modal.style.display = 'flex';
+    modalImg.src = src;
+    modalImg.alt = alt || 'Vista ampliada de la captura';
+  }
+  function closeModal() { document.getElementById('imageModal').style.display = 'none'; }
+  document.addEventListener('keydown', function(event) { if (event.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
